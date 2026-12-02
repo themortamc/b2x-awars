@@ -1,0 +1,17 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "ai-color-palette",
+        "value": "*",
+        "files": [
+          "index.html"
+        ],
+        "createdAt": "2026-12-02T22:10:47.648Z",
+        "reason": "Magenta de marca sacado de las placas oficiales de B2X Awars que mandó el usuario como guía de estilo"
+      }
+    ]
+  }
+}

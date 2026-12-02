@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>B2X Awars 26 · Votación</title>
+<meta name="description" content="Votá a los ganadores de los B2X Awars 26.">
+<meta property="og:title" content="B2X Awars 26 · Votación">
+<meta property="og:description" content="15 categorías. Un voto por cabeza. Comenzá a votar al pingo.">
+<meta property="og:image" content="https://themortamc.github.io/b2x-awars/og.jpg">
+<meta name="theme-color" content="#1a0317">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Archivo:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #1a0317;
+    --bg-2: #0d010b;
+    --panel: #24071f;
+    --line: #4a1a42;
+    --text: #fbeff9;
+    --muted: #c7a9c1;
+    --mag: #e41fc6;
+    --mag-2: #f59fe6;
+    --mag-3: #8d0a78;
+    --mag-btn: #b80f96;
+    --r: 12px;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0; color: var(--text); font: 16px/1.5 Archivo, system-ui, sans-serif; -webkit-font-smoothing: antialiased;
+    background-color: var(--bg);
+    /* las ondas oscuras del fondo de las placas */
+    background-image: repeating-radial-gradient(ellipse 60px 110px at 0 50%, rgba(0,0,0,.22) 0 48px, transparent 48px 96px);
+    background-attachment: fixed;
+  }
+  img, video { display: block; max-width: 100%; }
+  button, select { font: inherit; }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 20px; }
+  .black { font-family: "Archivo Black", Impact, sans-serif; font-weight: 400; letter-spacing: -.065em; line-height: .86; }
+  .star { position: absolute; width: 90px; color: var(--mag); pointer-events: none; }
+
+  /* Portada */
+  .hero { position: relative; min-height: min(88svh, 860px); display: grid; place-items: center; text-align: center; padding: 64px 0 40px; overflow: hidden; }
+  .anios { position: absolute; top: 20px; left: 20px; text-align: left; font-family: "Archivo Black", sans-serif; line-height: .8; }
+  .anios b { display: block; font-size: 46px; letter-spacing: -.05em; }
+  .anios span { font-size: 11px; letter-spacing: .02em; }
+  .logo { position: relative; display: inline-block; padding: 34px 40px 46px; margin: 0; max-width: 100%; }
+  .logo::before { /* la "corona" magenta detrás del logo */
+    content: ""; position: absolute; inset: 0; z-index: -1; background: var(--mag);
+    border-radius: 46% 46% 40% 40% / 30% 30% 70% 70%; transform: rotate(-3deg);
+    box-shadow: 0 0 0 14px var(--mag-2), 0 0 0 26px var(--mag-3);
+  }
+  .logo .t1 { font-size: clamp(64px, 18vw, 190px); color: #fff; display: flex; align-items: flex-start; justify-content: center; }
+  .logo .t1 small { font-size: .2em; letter-spacing: .02em; margin: .5em 0 0 .25em; }
+  .logo .t2 { font-size: clamp(66px, 19vw, 214px); color: #fff; margin-top: -.12em; text-shadow: 0 .04em 0 var(--mag-3); }
+  .hero .bajada { margin: 52px auto 0; max-width: 28em; color: var(--muted); }
+  .scroll { display: inline-block; margin-top: 24px; }
+
+  /* Cómo votar */
+  .como { background: #090909; border-block: 1px solid #1f1f1f; padding: 64px 0; position: relative; overflow: hidden; }
+  .como .cols { display: grid; gap: 48px; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); text-align: center; }
+  .como h2 { color: var(--mag); font-size: 30px; margin: 0 0 16px; text-transform: uppercase; }
+  .como ol { text-align: left; max-width: 26em; margin: 0 auto; padding-left: 1.2em; }
+  .como li { margin-bottom: 8px; }
+  .quien select {
+    width: 100%; max-width: 420px; padding: 14px 16px; border-radius: 8px; border: 2px solid #fff;
+    background: #000; color: var(--text); font-size: 17px; appearance: none;
+    background-image: linear-gradient(45deg, transparent 50%, var(--mag) 50%), linear-gradient(135deg, var(--mag) 50%, transparent 50%);
+    background-position: calc(100% - 22px) 50%, calc(100% - 16px) 50%; background-size: 6px 6px; background-repeat: no-repeat;
+  }
+  .quien select:focus-visible { outline: 3px solid var(--mag); outline-offset: 2px; }
+  .quien small { display: block; color: var(--muted); margin-top: 10px; }
+  .arranque { display: inline-block; margin-top: 44px; position: relative; color: #fff; text-decoration: none; font-size: clamp(34px, 7vw, 54px); text-transform: uppercase; }
+  .arranque .star { width: 120px; right: -60px; top: -40px; z-index: -1; transform: rotate(18deg); }
+  .arranque:hover { color: var(--mag-2); }
+
+  /* Índice */
+  .indice { display: flex; gap: 8px; overflow-x: auto; padding: 12px 20px; position: sticky; top: 0; z-index: 5;
+    background: rgba(13,1,11,.9); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); scrollbar-width: none; }
+  .indice a { flex: none; padding: 6px 12px; border-radius: 99px; border: 1.5px solid var(--line); color: var(--muted);
+    text-decoration: none; font-size: 14px; white-space: nowrap; font-weight: 500; }
+  .indice a.hecho { border-color: var(--mag); color: #fff; background: var(--mag-3); }
+  .indice .mini { font-family: "Archivo Black", sans-serif; letter-spacing: -.06em; font-size: 15px; line-height: .8; color: #fff;
+    background: var(--mag); border-radius: 6px; padding: 4px 6px 3px; flex: none; text-decoration: none; }
+
+  /* Categorías */
+  .cat { padding: 64px 0 8px; scroll-margin-top: 60px; }
+  .cat header { text-align: center; margin-bottom: 30px; }
+  .cat .titulo { display: inline-flex; align-items: flex-start; gap: 10px; }
+  .cat h2 { margin: 0; font-size: clamp(42px, 9vw, 76px); }
+  .cat h2 .a { display: block; color: #fff; }
+  .cat h2 .b { display: block; color: var(--mag); font-size: .58em; margin-top: -.18em; padding-left: 1.8em; }
+  .info { flex: none; width: 26px; height: 26px; margin-top: .4em; border: 2px solid #fff; border-radius: 6px; background: none;
+    color: #fff; font-weight: 700; font-size: 15px; line-height: 1; cursor: pointer; }
+  .info[aria-expanded="true"], .info:hover { background: #fff; color: var(--bg); }
+  .info:focus-visible { outline: 3px solid var(--mag); outline-offset: 2px; }
+  .cat .desc { max-width: 34em; margin: 14px auto 0; color: var(--muted); }
+
+  .grid { display: grid; gap: 22px 14px; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+  .grid.texto { grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
+  .grid.video { grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
+
+  .op { position: relative; text-align: center; }
+  .op input { position: absolute; opacity: 0; pointer-events: none; }
+  .op label { display: block; cursor: pointer; }
+  /* Marco de arco de las fotos, como en las placas */
+  .arco { position: relative; width: 82%; margin: 0 auto; aspect-ratio: 1; border-radius: 999px 999px 10px 10px; overflow: hidden;
+    border: 4px solid var(--mag); border-bottom: 0; background: #2b0a26; transition: transform .15s, box-shadow .15s; }
+  .arco img { width: 100%; height: 100%; object-fit: cover; }
+  .arco .ini { width: 100%; height: 100%; display: grid; place-items: center; font-family: "Archivo Black", sans-serif; font-size: 48px; color: var(--mag-2); letter-spacing: -.05em; }
+  .nom { margin-top: 6px; font-family: "Archivo Black", sans-serif; color: var(--mag); font-size: 19px; line-height: .95; letter-spacing: -.05em; }
+  .nom em { display: block; font-family: Archivo, sans-serif; font-style: normal; font-weight: 500; letter-spacing: 0; color: var(--muted); font-size: 13px; margin-top: 4px; }
+  .op label:hover .arco { transform: translateY(-3px); }
+  .op:has(input:focus-visible) .arco, .op:has(input:focus-visible) .caja { outline: 3px solid #fff; outline-offset: 3px; }
+  .op:has(input:checked) .arco { box-shadow: 0 0 0 4px #fff, 0 0 0 8px var(--mag); }
+  .op:has(input:checked) .nom { color: #fff; }
+  .op:has(input:checked)::after {
+    content: "✓"; position: absolute; top: -6px; right: 4%; width: 30px; height: 30px; border-radius: 8px;
+    background: #fff; color: var(--mag-3); font-weight: 700; display: grid; place-items: center; font-size: 17px; z-index: 1;
+  }
+
+  .caja { text-align: left; padding: 18px 18px 16px; border-radius: var(--r); background: rgba(9,9,9,.75); border: 2px solid var(--line); height: 100%; transition: border-color .15s; }
+  .texto .op label { height: 100%; }
+  .texto .op:has(input:checked)::after { top: 10px; right: 10px; }
+  .op label:hover .caja { border-color: var(--mag-3); }
+  .op:has(input:checked) .caja { border-color: var(--mag); background: rgba(141,10,120,.35); }
+  .caja .q { font-weight: 700; font-size: 20px; line-height: 1.2; padding-right: 30px; }
+  .caja .de { margin-top: 8px; color: var(--mag-2); font-size: 14px; }
+  .caja.grande .q { font-family: "Archivo Black", sans-serif; font-weight: 400; letter-spacing: -.04em; font-size: 28px; line-height: 1; }
+
+  .video .arco { width: 100%; aspect-ratio: 1; border-radius: 24px 24px 10px 10px; background: #000; }
+  .video video { width: 100%; height: 100%; object-fit: contain; background: #000; }
+  .video .elegir { display: inline-block; margin-top: 8px; }
+
+  /* Barra de envío */
+  .barra { position: sticky; bottom: 0; z-index: 6; margin-top: 72px; padding: 12px 0 calc(12px + env(safe-area-inset-bottom));
+    background: rgba(13,1,11,.94); backdrop-filter: blur(8px); border-top: 1px solid var(--line); }
+  .barra .wrap { display: flex; align-items: center; gap: 16px; }
+  .barra .prog { flex: 1; min-width: 0; font-size: 15px; }
+  .barra .prog b { color: var(--mag-2); }
+  .barra .linea { height: 5px; background: var(--line); border-radius: 5px; margin-top: 6px; overflow: hidden; }
+  .barra .linea i { display: block; height: 100%; width: 0; background: var(--mag); transition: width .25s; }
+  .btn { border: 0; border-radius: 10px; padding: 13px 22px; font-family: "Archivo Black", sans-serif; letter-spacing: -.03em; font-size: 17px;
+    background: var(--mag-btn); color: #fff; cursor: pointer; text-decoration: none; }
+  .btn:hover { background: var(--mag-3); }
+  .btn:disabled { opacity: .4; cursor: not-allowed; }
+  .btn:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+  .msg { color: #ff8fa3; font-size: 14px; }
+
+  /* Pantalla final */
+  .fin { min-height: 100svh; display: grid; place-items: center; text-align: center; padding: 40px 20px; position: relative; overflow: hidden; }
+  .fin h2 { font-size: clamp(64px, 16vw, 150px); margin: 0; color: #fff; }
+  .fin h2 span { color: var(--mag); display: block; }
+  .fin p { color: var(--muted); font-size: 20px; max-width: 22em; margin: 24px auto 0; }
+  footer { text-align: center; color: var(--muted); font-size: 13px; padding: 40px 0 24px; }
+
+  @media (max-width: 560px) {
+    .grid { grid-template-columns: repeat(2, 1fr); }
+    .logo { padding: 26px 18px 34px; }
+    .grid.video { grid-template-columns: repeat(2, 1fr); gap: 18px 10px; }
+    .video .nom { font-size: 15px; }
+    .nom { font-size: 17px; }
+    .barra .btn { padding: 12px 16px; font-size: 15px; }
+  }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; scroll-behavior: auto !important; } }
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="destello" viewBox="0 0 100 100"><path fill="currentColor" d="M50 0 C55 35 65 45 100 50 C65 55 55 65 50 100 C45 65 35 55 0 50 C35 45 45 35 50 0Z"/></symbol>
+</svg>
+
+<div id="app">
+  <section class="hero">
+    <div class="anios" aria-label="5 años"><b>5</b><span>AÑOS.</span></div>
+    <svg class="star" style="top:12%;right:8%" aria-hidden="true"><use href="#destello"/></svg>
+    <svg class="star" style="bottom:14%;left:6%;width:54px;color:var(--mag-2)" aria-hidden="true"><use href="#destello"/></svg>
+    <div class="wrap">
+      <h1 class="logo black" aria-label="B2X Awars 26">
+        <span class="t1" aria-hidden="true">B2X<small>XVI</small></span>
+        <span class="t2" aria-hidden="true">AWARS</span>
+      </h1>
+      <p class="bajada">Llegó la gala. 15 categorías, un voto por cabeza y cero vuelta atrás.</p>
+      <a class="scroll btn" href="#como">Votar</a>
+    </div>
+  </section>
+
+  <section class="como" id="como">
+    <svg class="star" style="bottom:-20px;left:-20px;width:140px;opacity:.5" aria-hidden="true"><use href="#destello"/></svg>
+    <div class="wrap cols">
+      <div>
+        <h2 class="black">Como mierda voto?:</h2>
+        <ol>
+          <li>Elegí tu nombre en la lista.</li>
+          <li>Bajá y en cada categoría tocá a tu elegido. Si no entendés la categoría, tocá el <b>?</b>.</li>
+          <li>Cuando termines, abajo de todo: <b>Enviar votos</b>. Se vota una sola vez.</li>
+        </ol>
+      </div>
+      <div class="quien">
+        <h2 class="black"><label for="votante">Quién mierda sos?:</label></h2>
+        <select id="votante"><option value="">Elegí tu nombre</option></select>
+        <small>Si tu nombre aparece bloqueado, ya votaste. Votar por otro es de rata.</small>
+      </div>
+    </div>
+    <div class="wrap" style="text-align:center">
+      <a class="arranque black" href="#cat0">Comenzar a<br>votar al pingo<svg class="star" aria-hidden="true"><use href="#destello"/></svg></a>
+    </div>
+  </section>
+
+  <nav class="indice" id="indice" aria-label="Categorías"></nav>
+  <main class="wrap" id="categorias"></main>
+
+  <div class="barra">
+    <div class="wrap">
+      <div class="prog" aria-live="polite">
+        <div><b id="cuenta">0</b> de <span id="total">15</span> categorías votadas</div>
+        <div class="linea"><i id="linea"></i></div>
+        <div class="msg" id="msg"></div>
+      </div>
+      <button class="btn" id="enviar" disabled>Enviar votos</button>
+    </div>
+  </div>
+  <footer>B2X Awars 26 · 5 años</footer>
+</div>
+
+<section class="fin" id="fin" hidden>
+  <svg class="star" style="top:14%;right:12%;width:110px" aria-hidden="true"><use href="#destello"/></svg>
+  <svg class="star" style="bottom:16%;left:10%;width:64px;color:var(--mag-2)" aria-hidden="true"><use href="#destello"/></svg>
+  <div>
+    <h2 class="black">Voto<span>enviado</span></h2>
+    <p>Gracias, <b id="fin-nombre"></b>. Los ganadores se conocen en la gala.</p>
+  </div>
+</section>
+
+<script>
+// URL de la Aplicación web de Apps Script (planilla "B2X Awards 26 - Votos").
+const API = '';
+
+const P = {
+  bautista:  ['Bautista Álvarez', 'elgordosmk', 'BautistaAlvarez'],
+  vargas:    ['Benjamín Vargas', '', ''],
+  morta:     ['Lautaro Mortarotti', '', 'LautaroMortarotti'],
+  nacho:     ['Ignacio Vílchez', '', 'IgnacioVilchez'],
+  jere:      ['Jeremias Díaz', '', 'JeremiasDiaz'],
+  alejo:     ['Alejo Mulé', '', 'AlejoMule'],
+  nelson:    ['Nelson Soria', '', 'NelsonSoria'],
+  nair:      ['Nair González', '', 'NairGonzalez'],
+  valen:     ['Valentín Mulé', '', 'ValentinMule'],
+  paila:     ['Facundo Castro', 'elpaila', 'FacundoCastro'],
+  montoya:   ['Joaquín Montoya', '', 'JoaquinMontoya'],
+  facug:     ['Facundo Galindo', '', 'FacundoGalindo'],
+  mario:     ['Mario Barrozo', '', 'MarioBarrozo'],
+  lucas:     ['Lucas Quintero', '', 'LucasQuintero'],
+  chonina:   ['Juan Galindo', 'chonina', 'JuanGalindo'],
+  sosa:      ['Benjamín Sosa', '', 'BenjaminSosa'],
+  maxi:      ['Máximo Mamani', '', 'MaximoMamani'],
+  rojas:     ['Valentino Rojas', '', 'ValentinoRojas'],
+  ponce:     ['Alexis Ponce', '', 'AlexisPonce'],
+  cabello:   ['Ale Cabello', '', 'AleCabello'],
+};
+// Nombre completo tal como lo espera la planilla (con apodo entre comillas).
+const full = k => { const [n, a] = P[k]; if (!a) return n; const [x, ...r] = n.split(' '); return `${x} "${a}" ${r.join(' ')}`; };
+const TODOS = ['bautista','vargas','morta','nacho','jere','alejo','nelson','nair','valen','paila','montoya','facug','mario','lucas','chonina','sosa','maxi'];
+const VOTANTES = [...TODOS, 'rojas', 'ponce', 'cabello'];
+
+// t: [línea blanca, línea magenta] del título, como en las placas.
+const CATS = [
+  { id: 'Torneo/Evento del año', t: ['Torneo/Evento', 'Del Año'], tipo: 'simple', d: 'El torneo o evento planeado que más te gustó, en el que más te divertiste o que te gustó cómo estaba organizado.',
+    ops: ['BalludoxFC', 'SMPBedrock', 'Valbricks vuelve al stream'] },
+  { id: 'Edit del año', t: ['Edit', 'Del Año'], tipo: 'video', d: 'El video del canal de difusión que más gracia te causó o que te pareció mejor elaborado.',
+    ops: [['B2X Y Ya','B2XYYa'], ['Cuánto que NV','CuantoQueNV'], ['Hit Me Baby One More Time','HitMeBabyOneMoreTime'], ['Maricón','Maricon'],
+          ['No se festeja un 7','NoSeFestejaUn7'], ['Para Davo','ParaDavo'], ['Último momento','ULTIMOMOMENTO'], ['Un hambre tengo','UnHambreTengo']] },
+  { id: 'Comunidad del año', t: ['Comunidad', 'Del Año'], tipo: 'logo', d: 'La que más sonó, la que más se juntó, o simplemente con la que más simpatizás o de la que sos parte.',
+    ops: [['TRG Crew','tRG'], ['Las Tías','LasTias'], ['4 Fantásticos','4F'], ['Los Pibes y la Amistad','LosPibesYLaAmistad'], ['Malditamente Grupo','MalditamenteGrupo']] },
+  { id: 'Seco del año', t: ['Seco', 'Del Año'], tipo: 'persona', d: 'Fue a juntadas, a salidas, a tantas cosas… pero no puso un peso.', ops: TODOS },
+  { id: 'Millonario del año', t: ['Millonario', 'Del Año'], tipo: 'persona', d: 'Si un día se le da la gana compra una bodega y forma un club, porque tiene una guita que no le cabe en los bolsillos.', ops: TODOS },
+  { id: 'Desaparición del año', t: ['Desaparición', 'Del Año'], tipo: 'persona', d: 'De la nada desapareció: se fue un tiempo largo, o estuvo al inicio y después no se sabe dónde se metió.',
+    ops: ['morta','nacho','jere','alejo','montoya','facug','mario','sosa','maxi'] },
+  { id: 'Frase/Palabra/Onomatopeya del año', t: ['Fra/Pal/Ono', 'Del Año'], tipo: 'frase', d: 'Una palabra, frase u onomatopeya que escuchaste o dijiste todo el año, que te causó gracia o te pareció ingeniosa.',
+    ops: [['sos re rarito','Liz Soria'], ['singar','Lucas Q., Jeremias D., Nelson S.'], ['awiwiwiwiwiwiwiwi','Paila'],
+          ['que la Liz te haga esto... o esto...','Jeremias Díaz'], ['en palmira hay uno de esos','Lucas Quintero'],
+          ['xupame las tetas por favor','Nelson Soria'], ['hace freestyle','Bautista (elgordo) Álvarez'], ['sonido de ave','Valentín Mulé'],
+          ['palmierda/banmierda/miragod','Jeremias Díaz'], ['ta bieeen','Paila'], ['no puedo bro tengo parcial','Alejo Mulé'],
+          ['tu viejo es re flojo','Nair González'], ['matate a la pija','Paila']] },
+  { id: 'Anécdota/Momento del año', t: ['Anécdota', 'Del Año'], tipo: 'anec', d: 'Épicos, graciosos, tristes o vergonzosos. Votá la que más te guste, o una en la que hayas participado… pancho.',
+    ops: ['Enseñanzas del filósofo Pato Carrera', 'Morta and Lucas gone to Palmierda', 'El Marquez', 'La vuelta de el Nachuci (Nacho y Luci)',
+          'El Alejo se deja servir gaseosa', 'EL PAILA LE CHUPA LA PIJA AL MELIAN', 'La primera vez del Nelson',
+          'Poste caído en el cementerio (volviendo del partido en Rivadavia)', 'El facundito de pela', 'Las notitas del Alejo',
+          'Recuperación de las cosas TRG', 'El gordo tiktoker', 'Montoya papón (fue a ver al Papa)', 'Sí, completo (Alejo pidiendo panchos en el carrito)'] },
+  { id: 'Galardón al Jugador Más Valioso 26 (vóley)', t: ['MVP Vóley', 'Galardón 26'], tipo: 'persona', d: 'El jugador de vóley que mejor viste este año.',
+    ops: ['alejo','nelson','paila','lucas','chonina','rojas','ponce','cabello'] },
+  { id: 'FFWS 2026', t: ['FFWS', '2026'], tipo: 'persona', d: 'El jugador más insano de todo Free Fire.', ops: ['alejo','nelson','nair','valen','paila','facug','mario'] },
+  { id: "Balón D'Or 26", t: ['Balón', "D'Or 26"], tipo: 'persona', d: 'Hay uno que este año la re pisó y jugó re bien al fútbol. ¿Cuál es para vos?',
+    ops: TODOS.filter(k => k !== 'montoya' && k !== 'mario') },
+  { id: 'Payaso del año', t: ['Payaso', 'Del Año'], tipo: 'persona', d: 'El que más gracia te causó con su humor "fácil" o rápido.', ops: TODOS },
+  { id: 'Humorista del año', t: ['Humorista', 'Del Año'], tipo: 'persona', d: 'Qué tipo gracioso este, che.', ops: TODOS },
+  { id: 'Revelación del año', t: ['Revelación', 'Del Año'], tipo: 'persona', d: 'Entró hace poco o hace poco empezó a tomar revuelo en B2X.',
+    ops: ['bautista','nacho','paila','facug','mario','chonina'] },
+  { id: 'B2X del año', t: ['B2X', 'Del Año'], tipo: 'persona', d: 'Lo que sientas…', ops: TODOS },
+];
+
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const iniciales = n => n.split(' ').map(w => w[0]).slice(0, 2).join('');
+const sinApodo = v => v.replace(/ ".*?"/, '');
+
+function opcion(ci, oi, valor, cuerpo) {
+  const id = `c${ci}o${oi}`;
+  return `<div class="op"><input type="radio" name="c${ci}" id="${id}" value="${esc(valor)}">${cuerpo(id)}</div>`;
+}
+
+function render() {
+  $('#total').textContent = CATS.length;
+  $('#indice').innerHTML = `<a class="mini" href="#como" aria-label="Volver arriba">B2X<br>AWARS</a>` +
+    CATS.map((c, i) => `<a href="#cat${i}" id="ind${i}">${esc(c.t.join(' ').replace(' Del Año', ''))}</a>`).join('');
+  $('#categorias').innerHTML = CATS.map((c, ci) => {
+    let cls = 'grid', ops;
+    if (c.tipo === 'persona') {
+      ops = c.ops.map((k, oi) => opcion(ci, oi, full(k), id => {
+        const [n, a, img] = P[k];
+        const media = img ? `<img src="img/${img}.webp" alt="" loading="lazy">` : `<div class="ini" aria-hidden="true">${iniciales(n)}</div>`;
+        return `<label for="${id}"><div class="arco">${media}</div><div class="nom">${esc(n)}${a ? `<em>"${esc(a)}"</em>` : ''}</div></label>`;
+      }));
+    } else if (c.tipo === 'logo') {
+      ops = c.ops.map(([n, img], oi) => opcion(ci, oi, n, id =>
+        `<label for="${id}"><div class="arco"><img src="img/${img}.webp" alt="" loading="lazy"></div><div class="nom">${esc(n)}</div></label>`));
+    } else if (c.tipo === 'video') {
+      cls += ' video';
+      ops = c.ops.map(([n, f], oi) => opcion(ci, oi, n, id =>
+        `<div class="arco"><video src="edits/${f}.mp4" poster="edits/${f}.jpg" controls playsinline preload="none"></video></div>` +
+        `<label for="${id}" class="elegir"><div class="nom">${esc(n)}<em>Tocá acá para votarlo</em></div></label>`));
+    } else if (c.tipo === 'frase') {
+      cls += ' texto';
+      ops = c.ops.map(([q, de], oi) => opcion(ci, oi, `${q} (${de})`, id =>
+        `<label for="${id}"><div class="caja"><div class="q">“${esc(q)}”</div><div class="de">— ${esc(de)}</div></div></label>`));
+    } else {
+      cls += ' texto';
+      const grande = c.tipo === 'simple' ? ' grande' : '';
+      ops = c.ops.map((q, oi) => opcion(ci, oi, q, id => `<label for="${id}"><div class="caja${grande}"><div class="q">${esc(q)}</div></div></label>`));
+    }
+    return `<section class="cat" id="cat${ci}" aria-labelledby="h${ci}">
+      <header>
+        <div class="titulo">
+          <h2 class="black" id="h${ci}"><span class="a">${esc(c.t[0])}</span><span class="b">${esc(c.t[1])}</span></h2>
+          <button class="info" type="button" aria-expanded="false" aria-controls="d${ci}" aria-label="Qué es esta categoría">?</button>
+        </div>
+        <p class="desc" id="d${ci}" hidden>${esc(c.d)}</p>
+      </header>
+      <div class="${cls}" role="radiogroup" aria-labelledby="h${ci}">${ops.join('')}</div></section>`;
+  }).join('');
+
+  $('#votante').innerHTML += VOTANTES.map(k => `<option value="${esc(full(k))}">${esc(P[k][0])}</option>`).join('');
+}
+
+function elegidos() {
+  const v = {};
+  CATS.forEach((c, i) => { const r = document.querySelector(`input[name="c${i}"]:checked`); if (r) v[c.id] = r.value; });
+  return v;
+}
+
+function actualizar() {
+  const n = Object.keys(elegidos()).length;
+  CATS.forEach((c, i) => $(`#ind${i}`).classList.toggle('hecho', !!document.querySelector(`input[name="c${i}"]:checked`)));
+  $('#cuenta').textContent = n;
+  $('#linea').style.width = (n / CATS.length * 100) + '%';
+  $('#enviar').disabled = !n;
+  $('#msg').textContent = '';
+}
+
+async function cargarQuienesVotaron() {
+  if (!API) return;
+  try {
+    const r = await fetch(API).then(r => r.json());
+    const ya = new Set(r.votaron || []);
+    [...$('#votante').options].forEach(o => { if (ya.has(o.value)) { o.disabled = true; o.textContent += ' · ya votó'; } });
+  } catch (_) { /* si falla, igual se valida al enviar */ }
+}
+
+function mostrarFin(votante) {
+  $('#app').hidden = true; $('#fin-nombre').textContent = sinApodo(votante); $('#fin').hidden = false; scrollTo(0, 0);
+}
+
+async function enviar() {
+  const votante = $('#votante').value;
+  const votos = elegidos();
+  const faltan = CATS.length - Object.keys(votos).length;
+  if (!votante) { $('#msg').textContent = 'Arriba elegí quién sos.'; $('#como').scrollIntoView(); $('#votante').focus({ preventScroll: true }); return; }
+  if (!API) { $('#msg').textContent = 'La votación todavía no está habilitada.'; return; }
+  if (faltan && !confirm(`Te faltan ${faltan} categoría(s). ¿Enviar igual? No vas a poder votar de nuevo.`)) return;
+  const b = $('#enviar'); b.disabled = true; b.textContent = 'Enviando…';
+  try {
+    // text/plain evita el preflight CORS que Apps Script no responde.
+    const r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ votante, votos }) }).then(r => r.json());
+    if (r.ok) { localStorage.setItem('b2x26-voto', votante); mostrarFin(votante); return; }
+    $('#msg').textContent = { ya_voto: 'Ese nombre ya votó.', votante: 'Ese nombre no está en la lista.', vacio: 'No elegiste nada.' }[r.error] || 'No se pudo guardar. Probá de nuevo.';
+  } catch (_) {
+    $('#msg').textContent = 'Falló la conexión. Probá de nuevo.';
+  }
+  b.disabled = false; b.textContent = 'Enviar votos';
+}
+
+render();
+document.addEventListener('change', actualizar);
+document.addEventListener('click', e => {
+  const b = e.target.closest('.info'); if (!b) return;
+  const abierto = b.getAttribute('aria-expanded') === 'true';
+  b.setAttribute('aria-expanded', !abierto); document.getElementById(b.getAttribute('aria-controls')).hidden = abierto;
+});
+$('#enviar').addEventListener('click', enviar);
+// Solo un video sonando a la vez.
+document.addEventListener('play', e => document.querySelectorAll('video').forEach(v => v !== e.target && v.pause()), true);
+const previo = localStorage.getItem('b2x26-voto');
+if (previo) mostrarFin(previo);
+cargarQuienesVotaron();
+</script>
+</body>
+</html>
