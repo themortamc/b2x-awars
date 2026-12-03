@@ -64,13 +64,14 @@
   .como h2 { color: var(--mag); font-size: 30px; margin: 0 0 16px; text-transform: uppercase; }
   .como ol { text-align: left; max-width: 26em; margin: 0 auto; padding-left: 1.2em; }
   .como li { margin-bottom: 8px; }
-  .quien select {
-    width: 100%; max-width: 420px; padding: 14px 16px; border-radius: 8px; border: 2px solid #fff;
-    background: #000; color: var(--text); font-size: 17px; appearance: none;
-    background-image: linear-gradient(45deg, transparent 50%, var(--mag) 50%), linear-gradient(135deg, var(--mag) 50%, transparent 50%);
-    background-position: calc(100% - 22px) 50%, calc(100% - 16px) 50%; background-size: 6px 6px; background-repeat: no-repeat;
+  .quien form { display: flex; gap: 8px; max-width: 420px; margin: 0 auto; }
+  .quien input {
+    flex: 1; min-width: 0; padding: 14px 16px; border-radius: 8px; border: 2px solid #fff; background: #000; color: var(--text);
+    font: 700 20px/1 Archivo, sans-serif; letter-spacing: .12em; text-transform: uppercase; text-align: center;
   }
-  .quien select:focus-visible { outline: 3px solid var(--mag); outline-offset: 2px; }
+  .quien input:focus-visible { outline: 3px solid var(--mag); outline-offset: 2px; }
+  .quien input:disabled { border-color: var(--mag); color: var(--mag-2); }
+  .quien .btn { padding: 0 18px; }
   .quien small { display: block; color: var(--muted); margin-top: 10px; }
   .arranque { display: inline-block; margin-top: 44px; position: relative; color: #fff; text-decoration: none; font-size: clamp(34px, 7vw, 54px); text-transform: uppercase; }
   .arranque .star { width: 120px; right: -60px; top: -40px; z-index: -1; transform: rotate(18deg); }
@@ -128,6 +129,14 @@
   .op:has(input:checked) .caja { border-color: var(--mag); background: rgba(141,10,120,.35); }
   .caja .q { font-weight: 700; font-size: 20px; line-height: 1.2; padding-right: 30px; }
   .caja .de { margin-top: 8px; color: var(--mag-2); font-size: 14px; }
+  .lista { max-width: 460px; margin: 0 auto; }
+  .lista select {
+    width: 100%; padding: 16px 44px 16px 18px; border-radius: 10px; border: 2px solid var(--mag); background: #000; color: var(--text);
+    font: 700 19px/1.2 Archivo, sans-serif; appearance: none; cursor: pointer;
+    background-image: linear-gradient(45deg, transparent 50%, var(--mag) 50%), linear-gradient(135deg, var(--mag) 50%, transparent 50%);
+    background-position: calc(100% - 24px) 50%, calc(100% - 18px) 50%; background-size: 6px 6px; background-repeat: no-repeat;
+  }
+  .lista select:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
   .caja.grande .q { font-family: "Archivo Black", sans-serif; font-weight: 400; letter-spacing: -.04em; font-size: 28px; line-height: 1; }
 
   .video .arco { width: 100%; aspect-ratio: 1; border-radius: 24px 24px 10px 10px; background: #000; }
@@ -194,15 +203,18 @@
       <div>
         <h2 class="black">Como mierda voto?:</h2>
         <ol>
-          <li>Elegí tu nombre en la lista.</li>
+          <li>Poné el código que te pasó Jer por privado.</li>
           <li>Bajá y en cada categoría tocá a tu elegido. Si no entendés la categoría, tocá el <b>?</b>.</li>
           <li>Cuando termines, abajo de todo: <b>Enviar votos</b>. Se vota una sola vez.</li>
         </ol>
       </div>
       <div class="quien">
-        <h2 class="black"><label for="votante">Quién mierda sos?:</label></h2>
-        <select id="votante"><option value="">Elegí tu nombre</option></select>
-        <small>Si tu nombre aparece bloqueado, ya votaste. Votar por otro es de rata.</small>
+        <h2 class="black"><label for="codigo">Tu código:</label></h2>
+        <form id="form-codigo">
+          <input id="codigo" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="XXXX-XXXX" maxlength="12">
+          <button class="btn" id="entrar">Entrar</button>
+        </form>
+        <small id="estado-codigo" aria-live="polite">Es personal: no lo pases. Si no tenés, pedíselo a Jer.</small>
       </div>
     </div>
     <div class="wrap" style="text-align:center">
@@ -264,7 +276,6 @@ const P = {
 // Nombre completo tal como lo espera la planilla (con apodo entre comillas).
 const full = k => { const [n, a] = P[k]; if (!a) return n; const [x, ...r] = n.split(' '); return `${x} "${a}" ${r.join(' ')}`; };
 const TODOS = ['bautista','vargas','morta','nacho','jere','alejo','nelson','nair','valen','paila','montoya','facug','mario','lucas','chonina','sosa','maxi'];
-const VOTANTES = [...TODOS, 'rojas', 'ponce', 'cabello'];
 
 // t: [línea blanca, línea magenta] del título, como en las placas.
 const CATS = [
@@ -318,7 +329,12 @@ function render() {
     CATS.map((c, i) => `<a href="#cat${i}" id="ind${i}">${esc(c.t.join(' ').replace(' Del Año', ''))}</a>`).join('');
   $('#categorias').innerHTML = CATS.map((c, ci) => {
     let cls = 'grid', ops;
-    if (c.tipo === 'persona') {
+    if (c.ops === TODOS) {
+      // Categorías donde entran todos: lista desplegable en vez de 17 fotos (pedido de Jer).
+      cls = 'lista';
+      ops = [`<label class="sr" for="c${ci}">${esc(c.id)}</label><select name="c${ci}" id="c${ci}"><option value="">Elegí a alguien</option>` +
+        c.ops.map(k => `<option value="${esc(full(k))}">${esc(P[k][0])}${P[k][1] ? ` "${esc(P[k][1])}"` : ''}</option>`).join('') + `</select>`];
+    } else if (c.tipo === 'persona') {
       ops = c.ops.map((k, oi) => opcion(ci, oi, full(k), id => {
         const [n, a, img] = P[k];
         const media = img ? `<img src="img/${img}.webp" alt="" loading="lazy">` : `<div class="ini" aria-hidden="true">${iniciales(n)}</div>`;
@@ -349,53 +365,66 @@ function render() {
         </div>
         <p class="desc" id="d${ci}" hidden>${esc(c.d)}</p>
       </header>
-      <div class="${cls}" role="radiogroup" aria-labelledby="h${ci}">${ops.join('')}</div></section>`;
+      <div class="${cls}" ${cls === 'lista' ? '' : `role="radiogroup" aria-labelledby="h${ci}"`}>${ops.join('')}</div></section>`;
   }).join('');
 
-  $('#votante').innerHTML += VOTANTES.map(k => `<option value="${esc(full(k))}">${esc(P[k][0])}</option>`).join('');
 }
+
+const votoDe = i => { const r = document.querySelector(`input[name="c${i}"]:checked`) || document.querySelector(`select[name="c${i}"]`); return r ? r.value : ''; };
 
 function elegidos() {
   const v = {};
-  CATS.forEach((c, i) => { const r = document.querySelector(`input[name="c${i}"]:checked`); if (r) v[c.id] = r.value; });
+  CATS.forEach((c, i) => { const r = votoDe(i); if (r) v[c.id] = r; });
   return v;
 }
 
 function actualizar() {
   const n = Object.keys(elegidos()).length;
-  CATS.forEach((c, i) => $(`#ind${i}`).classList.toggle('hecho', !!document.querySelector(`input[name="c${i}"]:checked`)));
+  CATS.forEach((c, i) => $(`#ind${i}`).classList.toggle('hecho', !!votoDe(i)));
   $('#cuenta').textContent = n;
   $('#linea').style.width = (n / CATS.length * 100) + '%';
   $('#enviar').disabled = !n;
   $('#msg').textContent = '';
 }
 
-async function cargarQuienesVotaron() {
-  if (!API) return;
-  try {
-    const r = await fetch(API).then(r => r.json());
-    const ya = new Set(r.votaron || []);
-    [...$('#votante').options].forEach(o => { if (ya.has(o.value)) { o.disabled = true; o.textContent += ' · ya votó'; } });
-  } catch (_) { /* si falla, igual se valida al enviar */ }
+const post = body => fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body) }).then(r => r.json());
+const ERRORES = { codigo: 'Ese código no existe. Fijate que esté bien escrito.', ya_voto: 'Con ese código ya se votó.', vacio: 'No elegiste nada.',
+  bloqueado: 'Demasiados códigos mal puestos. Esperá unos minutos.' };
+let codigo = '', votante = '';
+
+function mostrarFin(nombre) {
+  $('#app').hidden = true; $('#fin-nombre').textContent = sinApodo(nombre); $('#fin').hidden = false; scrollTo(0, 0);
 }
 
-function mostrarFin(votante) {
-  $('#app').hidden = true; $('#fin-nombre').textContent = sinApodo(votante); $('#fin').hidden = false; scrollTo(0, 0);
+async function entrar(e) {
+  e.preventDefault();
+  const c = $('#codigo').value.trim();
+  const est = $('#estado-codigo');
+  if (!c) { est.textContent = 'Poné tu código.'; return; }
+  if (!API) { est.textContent = 'La votación todavía no está habilitada.'; return; }
+  const b = $('#entrar'); b.disabled = true; est.textContent = 'Revisando…';
+  try {
+    const r = await post({ accion: 'entrar', codigo: c });
+    if (!r.ok) { est.textContent = ERRORES[r.error] || 'No se pudo revisar. Probá de nuevo.'; return; }
+    if (r.yaVoto) { est.textContent = `${sinApodo(r.nombre)}, vos ya votaste.`; return; }
+    codigo = c; votante = r.nombre;
+    est.innerHTML = `Listo, <b>${esc(sinApodo(r.nombre))}</b>. Ahora bajá y votá.`;
+    $('#codigo').disabled = true; b.hidden = true;
+    $('#cat0').scrollIntoView();
+  } catch (_) { est.textContent = 'Falló la conexión. Probá de nuevo.'; }
+  finally { b.disabled = false; }
 }
 
 async function enviar() {
-  const votante = $('#votante').value;
   const votos = elegidos();
   const faltan = CATS.length - Object.keys(votos).length;
-  if (!votante) { $('#msg').textContent = 'Arriba elegí quién sos.'; $('#como').scrollIntoView(); $('#votante').focus({ preventScroll: true }); return; }
-  if (!API) { $('#msg').textContent = 'La votación todavía no está habilitada.'; return; }
+  if (!votante) { $('#msg').textContent = 'Arriba poné tu código.'; $('#como').scrollIntoView(); $('#codigo').focus({ preventScroll: true }); return; }
   if (faltan && !confirm(`Te faltan ${faltan} categoría(s). ¿Enviar igual? No vas a poder votar de nuevo.`)) return;
   const b = $('#enviar'); b.disabled = true; b.textContent = 'Enviando…';
   try {
-    // text/plain evita el preflight CORS que Apps Script no responde.
-    const r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ votante, votos }) }).then(r => r.json());
-    if (r.ok) { localStorage.setItem('b2x26-voto', votante); mostrarFin(votante); return; }
-    $('#msg').textContent = { ya_voto: 'Ese nombre ya votó.', votante: 'Ese nombre no está en la lista.', vacio: 'No elegiste nada.' }[r.error] || 'No se pudo guardar. Probá de nuevo.';
+    const r = await post({ accion: 'votar', codigo, votos });
+    if (r.ok) { try { localStorage.setItem('b2x26-voto', r.nombre); } catch (_) {} mostrarFin(r.nombre); return; }
+    $('#msg').textContent = ERRORES[r.error] || 'No se pudo guardar. Probá de nuevo.';
   } catch (_) {
     $('#msg').textContent = 'Falló la conexión. Probá de nuevo.';
   }
@@ -410,11 +439,11 @@ document.addEventListener('click', e => {
   b.setAttribute('aria-expanded', !abierto); document.getElementById(b.getAttribute('aria-controls')).hidden = abierto;
 });
 $('#enviar').addEventListener('click', enviar);
+$('#form-codigo').addEventListener('submit', entrar);
 // Solo un video sonando a la vez.
 document.addEventListener('play', e => document.querySelectorAll('video').forEach(v => v !== e.target && v.pause()), true);
-const previo = localStorage.getItem('b2x26-voto');
+let previo = null; try { previo = localStorage.getItem('b2x26-voto'); } catch (_) {}
 if (previo) mostrarFin(previo);
-cargarQuienesVotaron();
 </script>
 </body>
 </html>
