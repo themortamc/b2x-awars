@@ -136,7 +136,15 @@
     background-image: linear-gradient(45deg, transparent 50%, var(--mag) 50%), linear-gradient(135deg, var(--mag) 50%, transparent 50%);
     background-position: calc(100% - 24px) 50%, calc(100% - 18px) 50%; background-size: 6px 6px; background-repeat: no-repeat;
   }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .lista select + .sr + select { margin-top: 10px; }
+  .cat .tope { margin: 10px 0 0; color: var(--mag-2); font-weight: 700; font-size: 15px; }
+  .op:has(input:disabled) { opacity: .45; }
+  .op:has(input:disabled) label { cursor: not-allowed; }
   .lista select:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+  .anec .caja { padding-bottom: 48px; }
+  .anec .op .info { position: absolute; right: 14px; bottom: 14px; margin: 0; }
+  .anec .desc { margin: 10px 0 0; color: var(--muted); font-size: 15px; }
   .caja.grande .q { font-family: "Archivo Black", sans-serif; font-weight: 400; letter-spacing: -.04em; font-size: 28px; line-height: 1; }
 
   .video .arco { width: 100%; aspect-ratio: 1; border-radius: 24px 24px 10px 10px; background: #000; }
@@ -204,7 +212,7 @@
         <h2 class="black">Como mierda voto?:</h2>
         <ol>
           <li>Poné el código que te pasó Jer por privado.</li>
-          <li>Bajá y en cada categoría tocá a tu elegido. Si no entendés la categoría, tocá el <b>?</b>.</li>
+          <li>Bajá y en cada categoría tocá a tus elegidos (hasta 3, cada uno suma 1 punto). Si no entendés la categoría, tocá el <b>?</b>.</li>
           <li>Cuando termines, abajo de todo: <b>Enviar votos</b>. Se vota una sola vez.</li>
         </ol>
       </div>
@@ -253,7 +261,7 @@ const API = '';
 
 const P = {
   bautista:  ['Bautista Álvarez', 'elgordosmk', 'BautistaAlvarez'],
-  vargas:    ['Benjamín Vargas', '', ''],
+  vargas:    ['Benjamín Vargas', '', 'BenjaminVargas'],
   morta:     ['Lautaro Mortarotti', '', 'LautaroMortarotti'],
   nacho:     ['Ignacio Vílchez', '', 'IgnacioVilchez'],
   jere:      ['Jeremias Díaz', '', 'JeremiasDiaz'],
@@ -282,14 +290,14 @@ const CATS = [
   { id: 'Torneo/Evento del año', t: ['Torneo/Evento', 'Del Año'], tipo: 'simple', d: 'El torneo o evento planeado que más te gustó, en el que más te divertiste o que te gustó cómo estaba organizado.',
     ops: ['BalludoxFC', 'SMPBedrock', 'Valbricks vuelve al stream'] },
   { id: 'Edit del año', t: ['Edit', 'Del Año'], tipo: 'video', d: 'El video del canal de difusión que más gracia te causó o que te pareció mejor elaborado.',
-    ops: [['B2X Y Ya','B2XYYa'], ['Cuánto que NV','CuantoQueNV'], ['Hit Me Baby One More Time','HitMeBabyOneMoreTime'], ['Maricón','Maricon'],
+    ops: [['B2X Y Ya','B2XYYa'], ['Banda de NV','CuantoQueNV'], ['Hit Me Baby One More Time','HitMeBabyOneMoreTime'], ['Maricón','Maricon'],
           ['No se festeja un 7','NoSeFestejaUn7'], ['Para Davo','ParaDavo'], ['Último momento','ULTIMOMOMENTO'], ['Un hambre tengo','UnHambreTengo']] },
   { id: 'Comunidad del año', t: ['Comunidad', 'Del Año'], tipo: 'logo', d: 'La que más sonó, la que más se juntó, o simplemente con la que más simpatizás o de la que sos parte.',
     ops: [['TRG Crew','tRG'], ['Las Tías','LasTias'], ['4 Fantásticos','4F'], ['Los Pibes y la Amistad','LosPibesYLaAmistad'], ['Malditamente Grupo','MalditamenteGrupo']] },
   { id: 'Seco del año', t: ['Seco', 'Del Año'], tipo: 'persona', d: 'Fue a juntadas, a salidas, a tantas cosas… pero no puso un peso.', ops: TODOS },
   { id: 'Millonario del año', t: ['Millonario', 'Del Año'], tipo: 'persona', d: 'Si un día se le da la gana compra una bodega y forma un club, porque tiene una guita que no le cabe en los bolsillos.', ops: TODOS },
   { id: 'Desaparición del año', t: ['Desaparición', 'Del Año'], tipo: 'persona', d: 'De la nada desapareció: se fue un tiempo largo, o estuvo al inicio y después no se sabe dónde se metió.',
-    ops: ['morta','nacho','jere','alejo','montoya','facug','mario','sosa','maxi'] },
+    ops: ['vargas','morta','nacho','jere','alejo','montoya','facug','mario','sosa','maxi','rojas','ponce'] },
   { id: 'Frase/Palabra/Onomatopeya del año', t: ['Fra/Pal/Ono', 'Del Año'], tipo: 'frase', d: 'Una palabra, frase u onomatopeya que escuchaste o dijiste todo el año, que te causó gracia o te pareció ingeniosa.',
     ops: [['sos re rarito','Liz Soria'], ['singar','Lucas Q., Jeremias D., Nelson S.'], ['awiwiwiwiwiwiwiwi','Paila'],
           ['que la Liz te haga esto... o esto...','Jeremias Díaz'], ['en palmira hay uno de esos','Lucas Quintero'],
@@ -297,10 +305,18 @@ const CATS = [
           ['palmierda/banmierda/miragod','Jeremias Díaz'], ['ta bieeen','Paila'], ['no puedo bro tengo parcial','Alejo Mulé'],
           ['tu viejo es re flojo','Nair González'], ['matate a la pija','Paila']] },
   { id: 'Anécdota/Momento del año', t: ['Anécdota', 'Del Año'], tipo: 'anec', d: 'Épicos, graciosos, tristes o vergonzosos. Votá la que más te guste, o una en la que hayas participado… pancho.',
-    ops: ['Enseñanzas del filósofo Pato Carrera', 'Morta and Lucas gone to Palmierda', 'El Marquez', 'La vuelta de el Nachuci (Nacho y Luci)',
-          'El Alejo se deja servir gaseosa', 'EL PAILA LE CHUPA LA PIJA AL MELIAN', 'La primera vez del Nelson',
-          'Poste caído en el cementerio (volviendo del partido en Rivadavia)', 'El facundito de pela', 'Las notitas del Alejo',
-          'Recuperación de las cosas TRG', 'El gordo tiktoker', 'Montoya papón (fue a ver al Papa)', 'Sí, completo (Alejo pidiendo panchos en el carrito)'] },
+    ops: [['Enseñanzas del filósofo Pato Carrera', 'Argentina había pasado a la final del mundo tras vencer a Inglaterra. Las Tías habrían salido a dar una vuelta por La Central y se detuvieron en una garita a charlar, cuando llegó el Pato Carrera, un señor de 40 años, borracho y enojado con su ex pareja, a comentar sus aventuras de joven: como cuando tenía su 0 km con 2 putas atrás, y cómo la droga lo arruinó.'],
+          ['Morta and Lucas gone to Palmierda', 'El chico Morta y la Pesadilla Quintero se cagaron mudando a Palmira, la ciudad del futuro.'],
+          ['El Marquez', 'Engloba todo lo acontecido en la cena de egresados de la Promo25SAEM y el UNE, porque son muchas anécdotas repartidas (nos están esperando abajo, se murieron los chicos, el Montoya LGBT, etc.) y sería un abuso ponerlas todas.'],
+          ['La vuelta de el Nachuci (Nacho y Luci)', 'Volvieron mis papis este año. Igual, ¿alguien se acuerda si habían terminado? Para mí habían dejado de subir cosas, pero piola, igual lo puse.'],
+          ['El Alejo se deja servir gaseosa', 'En el cumple de Benjamín Cosa, Alejo Mulé habría sido atendido muy amorosamente por el chico Melián, causando risa, repudio y excitación entre los presentes.'],
+          ['EL PAILA LE CHUPA LA PIJA AL MELIAN', 'ÚLTIMO MOMENTO (hay un video en el canal de difusión que lo explica).'],
+          ['La primera vez del Nelson', 'Volviendo de la Bandera, Nair, Jeremías y Nelson habrían empezado a charlar de cosas random, y el tópico más gracioso fue el Nelson contando su primera vez, la cual no diremos porque somos re pacos.'],
+          ['Poste caído en el cementerio (volviendo del partido en Rivadavia)', 'Después del partido de balompié de BalludoxFC quedaba volver a La Central a comer unos ravioles en casa de Alejo. En su auto iba una cantidad desmedida de personas (Alejo, Valen, Nelson, Jere, Facu y Lucas) rezando para no cruzarse con la policía… y se cruzaron con la policía. Pero por suerte solamente se había caído un poste y zafaron como los mejores, jaja, qué cracks estos tilines.'],
+          ['Las notitas del Alejo', 'El futuro Ing. en Petróleo y Gas salía a cazar bagres subiendo notitas con temas romanticones, negando la cacería pese a no ser algo normal en él. Sospechoso, papu.'],
+          ['El gordo tiktoker', 'JAJAJAJAJA, el culiao del gordo salía en todos lados por protagonizar varios videos humorísticos de la cuenta de su prepromo27. Si no lo viste, andá a ver el de Rasputia, parece sacado de la peli.'],
+          ['Montoya papón (fue a ver al Papa)', 'El máximo representante de la religión en la comunidad fue a ver al vicario de Cristo en la Tierra (el Papa), cumpliendo una experiencia pipí-cucú.'],
+          ['Sí, completo (Alejo pidiendo panchos en el carrito)', 'En el food truck de La Central los pibes fueron a pedir unos panchos. Mientras esperaban, le preguntaron a una persona que estaba atrás si quería su pancho completo, y Alejo Gabriel Mulé tomó la palabra vociferando "Sí, completo", generando risas y notitas con la frase.']] },
   { id: 'Galardón al Jugador Más Valioso 26 (vóley)', t: ['MVP Vóley', 'Galardón 26'], tipo: 'persona', d: 'El jugador de vóley que mejor viste este año.',
     ops: ['alejo','nelson','paila','lucas','chonina','rojas','ponce','cabello'] },
   { id: 'FFWS 2026', t: ['FFWS', '2026'], tipo: 'persona', d: 'El jugador más insano de todo Free Fire.', ops: ['alejo','nelson','nair','valen','paila','facug','mario'] },
@@ -318,9 +334,12 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;'
 const iniciales = n => n.split(' ').map(w => w[0]).slice(0, 2).join('');
 const sinApodo = v => v.replace(/ ".*?"/, '');
 
+// Jer: hasta 3 votos (1 punto cada uno) por categoría; con 3 opciones o menos, 1 solo.
+const tope = c => c.ops.length <= 3 ? 1 : 3;
+
 function opcion(ci, oi, valor, cuerpo) {
   const id = `c${ci}o${oi}`;
-  return `<div class="op"><input type="radio" name="c${ci}" id="${id}" value="${esc(valor)}">${cuerpo(id)}</div>`;
+  return `<div class="op"><input type="${tope(CATS[ci]) > 1 ? 'checkbox' : 'radio'}" name="c${ci}" id="${id}" value="${esc(valor)}">${cuerpo(id)}</div>`;
 }
 
 function render() {
@@ -332,8 +351,9 @@ function render() {
     if (c.ops === TODOS) {
       // Categorías donde entran todos: lista desplegable en vez de 17 fotos (pedido de Jer).
       cls = 'lista';
-      ops = [`<label class="sr" for="c${ci}">${esc(c.id)}</label><select name="c${ci}" id="c${ci}"><option value="">Elegí a alguien</option>` +
-        c.ops.map(k => `<option value="${esc(full(k))}">${esc(P[k][0])}${P[k][1] ? ` "${esc(P[k][1])}"` : ''}</option>`).join('') + `</select>`];
+      const lista = c.ops.map(k => `<option value="${esc(full(k))}">${esc(P[k][0])}${P[k][1] ? ` "${esc(P[k][1])}"` : ''}</option>`).join('');
+      ops = Array.from({ length: tope(c) }, (_, n) => `<label class="sr" for="c${ci}s${n}">${esc(c.id)}, voto ${n + 1}</label>` +
+        `<select name="c${ci}" id="c${ci}s${n}"><option value="">${n ? 'Otro más (opcional)' : 'Elegí a alguien'}</option>${lista}</select>`);
     } else if (c.tipo === 'persona') {
       ops = c.ops.map((k, oi) => opcion(ci, oi, full(k), id => {
         const [n, a, img] = P[k];
@@ -352,6 +372,10 @@ function render() {
       cls += ' texto';
       ops = c.ops.map(([q, de], oi) => opcion(ci, oi, `${q} (${de})`, id =>
         `<label for="${id}"><div class="caja"><div class="q">“${esc(q)}”</div><div class="de">— ${esc(de)}</div></div></label>`));
+    } else if (c.tipo === 'anec') {
+      cls += ' texto anec';
+      ops = c.ops.map(([q, d], oi) => opcion(ci, oi, q, id => `<label for="${id}"><div class="caja"><div class="q">${esc(q)}</div><p class="desc" id="${id}d" hidden>${esc(d)}</p></div></label>` +
+        `<button class="info" type="button" aria-expanded="false" aria-controls="${id}d" aria-label="De qué se trata">?</button>`));
     } else {
       cls += ' texto';
       const grande = c.tipo === 'simple' ? ' grande' : '';
@@ -364,23 +388,30 @@ function render() {
           <button class="info" type="button" aria-expanded="false" aria-controls="d${ci}" aria-label="Qué es esta categoría">?</button>
         </div>
         <p class="desc" id="d${ci}" hidden>${esc(c.d)}</p>
+        ${tope(c) > 1 ? `<p class="tope">Podés elegir hasta ${tope(c)}</p>` : ''}
       </header>
-      <div class="${cls}" ${cls === 'lista' ? '' : `role="radiogroup" aria-labelledby="h${ci}"`}>${ops.join('')}</div></section>`;
+      <div class="${cls}" ${cls === 'lista' ? '' : `role="${tope(c) > 1 ? 'group' : 'radiogroup'}" aria-labelledby="h${ci}"`}>${ops.join('')}</div></section>`;
   }).join('');
 
 }
 
-const votoDe = i => { const r = document.querySelector(`input[name="c${i}"]:checked`) || document.querySelector(`select[name="c${i}"]`); return r ? r.value : ''; };
+const votoDe = i => [...new Set([...document.querySelectorAll(`input[name="c${i}"]:checked, select[name="c${i}"]`)].map(e => e.value).filter(Boolean))];
 
 function elegidos() {
   const v = {};
-  CATS.forEach((c, i) => { const r = votoDe(i); if (r) v[c.id] = r; });
+  CATS.forEach((c, i) => { const r = votoDe(i); if (r.length) v[c.id] = r; });
   return v;
 }
 
 function actualizar() {
   const n = Object.keys(elegidos()).length;
-  CATS.forEach((c, i) => $(`#ind${i}`).classList.toggle('hecho', !!votoDe(i)));
+  CATS.forEach((c, i) => {
+    const r = votoDe(i);
+    $(`#ind${i}`).classList.toggle('hecho', r.length > 0);
+    // Con el tope lleno se bloquean las demás; en las listas, no se puede repetir a alguien.
+    document.querySelectorAll(`input[type="checkbox"][name="c${i}"]`).forEach(x => x.disabled = !x.checked && r.length >= tope(c));
+    document.querySelectorAll(`select[name="c${i}"]`).forEach(sel => sel.querySelectorAll('option').forEach(o => o.disabled = !!o.value && o.value !== sel.value && r.includes(o.value)));
+  });
   $('#cuenta').textContent = n;
   $('#linea').style.width = (n / CATS.length * 100) + '%';
   $('#enviar').disabled = !n;
