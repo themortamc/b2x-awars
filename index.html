@@ -280,6 +280,7 @@ const P = {
   rojas:     ['Valentino Rojas', '', 'ValentinoRojas'],
   ponce:     ['Alexis Ponce', '', 'AlexisPonce'],
   cabello:   ['Ale Cabello', '', 'AleCabello'],
+  ialvarez:  ['Ignacio Álvarez', '', ''],
 };
 // Nombre completo tal como lo espera la planilla (con apodo entre comillas).
 const full = k => { const [n, a] = P[k]; if (!a) return n; const [x, ...r] = n.split(' '); return `${x} "${a}" ${r.join(' ')}`; };
@@ -297,7 +298,7 @@ const CATS = [
   { id: 'Seco del año', t: ['Seco', 'Del Año'], tipo: 'persona', d: 'Fue a juntadas, a salidas, a tantas cosas… pero no puso un peso.', ops: TODOS },
   { id: 'Millonario del año', t: ['Millonario', 'Del Año'], tipo: 'persona', d: 'Si un día se le da la gana compra una bodega y forma un club, porque tiene una guita que no le cabe en los bolsillos.', ops: TODOS },
   { id: 'Desaparición del año', t: ['Desaparición', 'Del Año'], tipo: 'persona', d: 'De la nada desapareció: se fue un tiempo largo, o estuvo al inicio y después no se sabe dónde se metió.',
-    ops: ['vargas','morta','nacho','jere','alejo','montoya','facug','mario','sosa','maxi','rojas','ponce'] },
+    ops: ['vargas','ialvarez','morta','jere','alejo','montoya','facug','mario','sosa','maxi','rojas','ponce'] },
   { id: 'Frase/Palabra/Onomatopeya del año', t: ['Fra/Pal/Ono', 'Del Año'], tipo: 'frase', d: 'Una palabra, frase u onomatopeya que escuchaste o dijiste todo el año, que te causó gracia o te pareció ingeniosa.',
     ops: [['sos re rarito','Liz Soria'], ['singar','Lucas Q., Jeremias D., Nelson S.'], ['awiwiwiwiwiwiwiwi','Paila'],
           ['que la Liz te haga esto... o esto...','Jeremias Díaz'], ['en palmira hay uno de esos','Lucas Quintero'],
